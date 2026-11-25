@@ -25,6 +25,8 @@ const env = {
   JWT_SECRET: process.env.JWT_SECRET,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "30d",
   CLIENT_URL: process.env.CLIENT_URL || "http://localhost:3000",
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "",
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY || "",
 };
 
 module.exports = env;
