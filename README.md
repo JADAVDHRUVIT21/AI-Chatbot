@@ -108,14 +108,14 @@ Modern Next.js frontend designed for a smooth user experience across screen size
 <img src="https://skillicons.dev/icons?i=nextjs,react,typescript,tailwind,html,css" alt="Frontend technologies"/>
 </p>
 
-| Technology | Purpose |
-|---|---|
-| Next.js | Frontend framework |
-| React | Component-based UI |
-| TypeScript | Type safety |
-| Axios | API communication |
+| Technology       | Purpose                 |
+| ---------------- | ----------------------- |
+| Next.js          | Frontend framework      |
+| React            | Component-based UI      |
+| TypeScript       | Type safety             |
+| Axios            | API communication       |
 | Socket.IO Client | Real-time communication |
-| CSS | Interface styling |
+| CSS              | Interface styling       |
 
 ### Backend
 
@@ -123,17 +123,17 @@ Modern Next.js frontend designed for a smooth user experience across screen size
 <img src="https://skillicons.dev/icons?i=nodejs,express,mongodb" alt="Backend technologies"/>
 </p>
 
-| Technology | Purpose |
-|---|---|
-| Node.js | JavaScript runtime |
-| Express.js | Backend API framework |
-| MongoDB Atlas | Database |
-| Mongoose | Database modeling |
-| Socket.IO | Real-time communication |
-| JWT | Authentication |
-| bcryptjs | Password hashing |
-| Google Gemini | AI response generation |
-| @google/genai | Gemini SDK |
+| Technology    | Purpose                 |
+| ------------- | ----------------------- |
+| Node.js       | JavaScript runtime      |
+| Express.js    | Backend API framework   |
+| MongoDB Atlas | Database                |
+| Mongoose      | Database modeling       |
+| Socket.IO     | Real-time communication |
+| JWT           | Authentication          |
+| bcryptjs      | Password hashing        |
+| Google Gemini | AI response generation  |
+| @google/genai | Gemini SDK              |
 
 ---
 
@@ -191,16 +191,94 @@ AI-Chatbot/
 
 ---
 
+
+---
+
+## 🖥️ Application Screenshots
+
+Explore the interface of **Lumina AI Chatbot**, from account authentication to intelligent AI conversations.
+
+<div align="center">
+
+### 🏠 Home / Welcome Screen
+
+<a href="screenshots/01-home.png">
+  <img src="screenshots/01-home.png" width="90%" alt="Lumina AI Chatbot home screen"/>
+</a>
+
+*Welcome screen of Lumina AI Chatbot.*
+
+---
+
+### 🔐 User Authentication
+
+<table>
+<tr>
+<td width="50%" align="center">
+
+**Login Screen**
+
+<a href="screenshots/02-login.png">
+  <img src="screenshots/02-login.png" width="100%" alt="Login screen"/>
+</a>
+
+</td>
+<td width="50%" align="center">
+
+**Registration Screen**
+
+<a href="screenshots/03-register.png">
+  <img src="screenshots/03-register.png" width="100%" alt="Registration screen"/>
+</a>
+
+</td>
+</tr>
+</table>
+
+---
+
+### 💬 AI Chat Interface
+
+<a href="screenshots/04-chat-interface.png">
+  <img src="screenshots/04-chat-interface.png" width="90%" alt="Main AI chat interface"/>
+</a>
+
+*Main conversational interface.*
+
+---
+
+### 🤖 AI-Generated Response
+
+<a href="screenshots/05-ai-response.png">
+  <img src="screenshots/05-ai-response.png" width="90%" alt="AI-generated response"/>
+</a>
+
+*An example of an AI-powered response generated using Gemini.*
+
+---
+
+### 📚 Conversation History
+
+<a href="screenshots/06-conversation-history.png">
+  <img src="screenshots/06-conversation-history.png" width="90%" alt="Conversation history"/>
+</a>
+
+*Saved conversations and chat history.*
+
+</div>
+
+---
+
 ## 🚀 Live Deployment
 
 <div align="center">
 
-| Service | Platform | Status |
-|---|---|---|
-| Frontend | Vercel | 🌐 Deployed |
-| Backend | Render | ⚙️ Deployed |
-| Database | MongoDB Atlas | 🗄️ Cloud Database |
-| AI Engine | Google Gemini | 🤖 Integrated |
+| Service   | Platform      | Status           |
+| --------- | ------------- | ---------------- |
+| Frontend  | Vercel        | 🌐 Deployed       |
+| Backend   | Render        | ⚙️ Deployed       |
+| Database  | MongoDB Atlas | 🗄️ Cloud Database |
+| AI Engine | Google Gemini | 🤖 Integrated     |
 
 </div>
 
@@ -347,21 +425,21 @@ http://localhost:3000
 
 ### Backend Environment
 
-| Variable | Description |
-|---|---|
-| `PORT` | Backend server port |
-| `NODE_ENV` | Application environment |
-| `MONGODB_URI` | MongoDB connection string |
-| `JWT_SECRET` | JWT signing secret |
-| `JWT_EXPIRES_IN` | JWT expiration |
-| `GEMINI_API_KEY` | Google Gemini API key |
-| `CLIENT_URL` | Allowed frontend origin |
+| Variable         | Description               |
+| ---------------- | ------------------------- |
+| `PORT`           | Backend server port       |
+| `NODE_ENV`       | Application environment   |
+| `MONGODB_URI`    | MongoDB connection string |
+| `JWT_SECRET`     | JWT signing secret        |
+| `JWT_EXPIRES_IN` | JWT expiration            |
+| `GEMINI_API_KEY` | Google Gemini API key     |
+| `CLIENT_URL`     | Allowed frontend origin   |
 
 ### Frontend Environment
 
-| Variable | Description |
-|---|---|
-| `NEXT_PUBLIC_API_URL` | Backend API URL |
+| Variable                 | Description           |
+| ------------------------ | --------------------- |
+| `NEXT_PUBLIC_API_URL`    | Backend API URL       |
 | `NEXT_PUBLIC_SOCKET_URL` | Socket.IO backend URL |
 
 > ⚠️ Never expose your MongoDB connection string, JWT secret, or Gemini API key in frontend code or commit them to GitHub.
@@ -374,14 +452,14 @@ http://localhost:3000
 
 The backend is deployed as a Node.js Web Service.
 
-| Setting | Configuration |
-|---|---|
-| Runtime | Node |
-| Repository | `JADAVDHRUVIT21/AI-Chatbot` |
-| Branch | `main` |
-| Root Directory | `backend` |
-| Build Command | `npm install` |
-| Start Command | `npm start` |
+| Setting        | Configuration               |
+| -------------- | --------------------------- |
+| Runtime        | Node                        |
+| Repository     | `JADAVDHRUVIT21/AI-Chatbot` |
+| Branch         | `main`                      |
+| Root Directory | `backend`                   |
+| Build Command  | `npm install`               |
+| Start Command  | `npm start`                 |
 
 Configure the environment variables in Render.
 
@@ -398,14 +476,14 @@ Add the remaining database, JWT, and Gemini environment variables through Render
 
 The Next.js frontend is deployed through Vercel.
 
-| Setting | Configuration |
-|---|---|
-| Framework | Next.js |
-| Repository | `JADAVDHRUVIT21/AI-Chatbot` |
-| Branch | `main` |
-| Root Directory | `frontend` |
-| Build Command | `npm run build` |
-| Install Command | `npm install` |
+| Setting         | Configuration               |
+| --------------- | --------------------------- |
+| Framework       | Next.js                     |
+| Repository      | `JADAVDHRUVIT21/AI-Chatbot` |
+| Branch          | `main`                      |
+| Root Directory  | `frontend`                  |
+| Build Command   | `npm run build`             |
+| Install Command | `npm install`               |
 
 Configure these Vercel environment variables:
 
@@ -434,17 +512,17 @@ If you use multiple Vercel domains, configure the backend to allow each trusted 
 
 ### Health Check
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/health` | Check backend status |
+| Method | Endpoint      | Description          |
+| ------ | ------------- | -------------------- |
+| GET    | `/api/health` | Check backend status |
 
 ### Authentication
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register a new user |
-| POST | `/api/auth/login` | Authenticate a user |
-| GET | `/api/auth/me` | Get authenticated user details |
+| Method | Endpoint             | Description                    |
+| ------ | -------------------- | ------------------------------ |
+| POST   | `/api/auth/register` | Register a new user            |
+| POST   | `/api/auth/login`    | Authenticate a user            |
+| GET    | `/api/auth/me`       | Get authenticated user details |
 
 Authentication-protected routes require a valid JWT token.
 
