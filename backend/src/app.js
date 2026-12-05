@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 
 const env = require("./config/env");
 
@@ -31,6 +32,16 @@ app.use(
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
+// Serve uploaded attachments
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "../uploads"), {
+    dotfiles: "deny",
+    index: false,
+    maxAge: "1h",
+  })
+);
+
 // General API rate limiter
 app.use("/api", apiLimiter);
 
@@ -59,9 +70,10 @@ app.get("/", (req, res) => {
   });
 });
 
-// Error handling
+// Handle unknown routes
 app.use(notFound);
+
+// Centralized error handling
 app.use(errorHandler);
 
-// Watch mode restart test
 module.exports = app;

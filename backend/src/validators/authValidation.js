@@ -1,3 +1,4 @@
+
 const { body } = require("express-validator");
 
 const registerValidation = [
@@ -37,15 +38,7 @@ const loginValidation = [
     .withMessage("Password is required"),
 ];
 
-const googleLoginValidation = [
-  body("credential")
-    .trim()
-    .notEmpty()
-    .withMessage("Google credential is required"),
-];
-
 module.exports = {
   registerValidation,
   loginValidation,
-  googleLoginValidation,
 };

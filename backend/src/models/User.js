@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
@@ -20,29 +21,14 @@ const userSchema = new mongoose.Schema(
 
     password: {
       type: String,
+      required: [true, "Password is required"],
       select: false,
     },
 
     authProviders: {
-      type: [
-        {
-          type: String,
-          enum: ["email", "google", "apple"],
-        },
-      ],
+      type: [String],
+      enum: ["email"],
       default: ["email"],
-    },
-
-    googleId: {
-      type: String,
-      sparse: true,
-      unique: true,
-    },
-
-    appleId: {
-      type: String,
-      sparse: true,
-      unique: true,
     },
 
     avatar: {

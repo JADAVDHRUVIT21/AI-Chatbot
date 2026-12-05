@@ -1,4 +1,7 @@
+
 const mongoose = require("mongoose");
+const fs = require("fs");
+const path = require("path");
 
 const Message = require("../models/Message");
 const Conversation = require("../models/Conversation");
@@ -14,8 +17,11 @@ const { getIO } = require("../config/socket");
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const ACTIVE_CONTEXT_LIMIT = 20;
 const SUMMARY_BATCH_SIZE = 10;
+const MAX_TOTAL_ATTACHMENT_SIZE = 25 * 1024 * 1024;
 
-// Emit real-time events without interrupting API operations
+const UPLOAD_DIRECTORY = path.join(__dirname, "../../uploads");
+
+// Emit real-time events without interrupting API operations.
 const emitConversationEvent = (conversationId, event, data) => {
   try {
     getIO()
@@ -26,7 +32,63 @@ const emitConversationEvent = (conversationId, event, data) => {
   }
 };
 
-// Clear stored memory when conversation history changes
+// Delete physical files safely.
+const deleteAttachmentFiles = (attachments = []) => {
+  for (const attachment of attachments) {
+    if (!attachment.filename) continue;
+
+    const filePath = path.join(
+      UPLOAD_DIRECTORY,
+      path.basename(attachment.filename)
+    );
+
+    try {
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    } catch (error) {
+      console.error("Attachment cleanup failed:", error.message);
+    }
+  }
+};
+
+// Delete files uploaded during a request if the request fails.
+const deleteRequestFiles = (files = []) => {
+  deleteAttachmentFiles(
+    files.map((file) => ({ filename: file.filename }))
+  );
+};
+
+// Convert Multer files into MongoDB attachment metadata.
+const prepareAttachmentMetadata = (files = []) => {
+  return files.map((file) => ({
+    originalName: file.originalname,
+    filename: file.filename,
+    url: `/uploads/${encodeURIComponent(file.filename)}`,
+    mimeType: file.mimetype,
+    size: file.size,
+  }));
+};
+
+// Validate uploaded files and total attachment size.
+const validateAttachments = (files = []) => {
+  if (files.length > 5) {
+    return "You can upload a maximum of 5 files per message.";
+  }
+
+  const totalSize = files.reduce(
+    (total, file) => total + file.size,
+    0
+  );
+
+  if (totalSize > MAX_TOTAL_ATTACHMENT_SIZE) {
+    return "The combined attachment size cannot exceed 25 MB.";
+  }
+
+  return null;
+};
+
+// Clear stored memory when conversation history changes.
 const invalidateConversationSummary = async (conversation) => {
   conversation.summary = "";
   conversation.summaryUpdatedAt = null;
@@ -35,21 +97,19 @@ const invalidateConversationSummary = async (conversation) => {
   await conversation.save();
 };
 
-// Update persistent conversation memory
+// Update persistent conversation memory.
 const updateConversationSummary = async (conversation) => {
   try {
     const totalMessages = await Message.countDocuments({
       conversation: conversation._id,
     });
 
-    // Keep the latest 20 messages as active context
     const olderMessageCount = totalMessages - ACTIVE_CONTEXT_LIMIT;
 
     if (olderMessageCount < SUMMARY_BATCH_SIZE) {
       return;
     }
 
-    // Fetch messages older than the active context window
     const olderMessages = await Message.find({
       conversation: conversation._id,
     })
@@ -60,7 +120,6 @@ const updateConversationSummary = async (conversation) => {
 
     let startIndex = 0;
 
-    // Continue from the last summarized message
     if (conversation.summaryThroughMessage) {
       const cursorIndex = olderMessages.findIndex(
         (message) =>
@@ -69,7 +128,6 @@ const updateConversationSummary = async (conversation) => {
       );
 
       if (cursorIndex === -1) {
-        // The saved cursor no longer exists, so rebuild memory
         conversation.summary = "";
         conversation.summaryUpdatedAt = null;
         conversation.summaryThroughMessage = null;
@@ -84,7 +142,6 @@ const updateConversationSummary = async (conversation) => {
       return;
     }
 
-    // Summarize a batch of older messages
     const messagesToSummarize = unsummarizedMessages.slice(
       0,
       SUMMARY_BATCH_SIZE
@@ -95,7 +152,6 @@ const updateConversationSummary = async (conversation) => {
       messagesToSummarize
     );
 
-    // Save the updated summary and cursor
     conversation.summary = updatedSummary;
     conversation.summaryUpdatedAt = new Date();
 
@@ -104,11 +160,8 @@ const updateConversationSummary = async (conversation) => {
 
     await conversation.save();
 
-    console.log(
-      `Conversation memory updated: ${conversation._id}`
-    );
+    console.log(`Conversation memory updated: ${conversation._id}`);
   } catch (error) {
-    // Memory failure should not stop normal chat responses
     console.error(
       "Conversation memory update failed:",
       error.message
@@ -116,7 +169,7 @@ const updateConversationSummary = async (conversation) => {
   }
 };
 
-// Get paginated messages in a conversation
+// Get paginated messages in a conversation.
 const getMessages = async (req, res, next) => {
   try {
     const { conversationId } = req.params;
@@ -136,6 +189,13 @@ const getMessages = async (req, res, next) => {
         success: false,
         message:
           "Page must be a positive integer and limit must be between 1 and 100",
+      });
+    }
+
+    if (!mongoose.isValidObjectId(conversationId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid conversation ID",
       });
     }
 
@@ -187,8 +247,11 @@ const getMessages = async (req, res, next) => {
   }
 };
 
-// Generate AI response using saved memory and recent conversation history
-const generateConversationResponse = async (conversationId) => {
+// Generate AI response using saved memory, recent history and current attachments.
+const generateConversationResponse = async (
+  conversationId,
+  currentAttachments = []
+) => {
   const conversation = await Conversation.findById(conversationId);
 
   if (!conversation) {
@@ -214,6 +277,7 @@ const generateConversationResponse = async (conversationId) => {
     "Answer the user's questions clearly and accurately.",
     "Use the saved conversation memory to understand older context.",
     "Use recent messages to understand the current discussion.",
+    "If the user attached images, inspect them carefully and use them to answer.",
     "If information is not available, do not invent it.",
     "",
     "Saved conversation memory:",
@@ -227,19 +291,72 @@ const generateConversationResponse = async (conversationId) => {
     "Assistant:",
   ].join("\n");
 
-  return generateAIResponse(prompt);
+  const imageAttachments = [];
+
+  for (const attachment of currentAttachments) {
+    if (!attachment.mimeType?.startsWith("image/")) {
+      continue;
+    }
+
+    const filePath = path.join(
+      UPLOAD_DIRECTORY,
+      path.basename(attachment.filename)
+    );
+
+    if (!fs.existsSync(filePath)) {
+      throw new Error(
+        `Uploaded image could not be found: ${attachment.originalName}`
+      );
+    }
+
+    const fileBuffer = fs.readFileSync(filePath);
+
+    imageAttachments.push({
+      mimeType: attachment.mimeType,
+      data: fileBuffer.toString("base64"),
+    });
+  }
+
+  return generateAIResponse(prompt, imageAttachments);
 };
 
-// Save user message and generate AI response
+// Save user message and generate AI response.
 const createMessage = async (req, res, next) => {
+  const uploadedFiles = req.files || [];
+
   try {
-    const { content } = req.body;
+    const { content = "" } = req.body;
     const { conversationId } = req.params;
 
-    if (typeof content !== "string" || !content.trim()) {
+    const validationError = validateAttachments(uploadedFiles);
+
+    if (validationError) {
+      deleteRequestFiles(uploadedFiles);
+
       return res.status(400).json({
         success: false,
-        message: "Message content is required",
+        message: validationError,
+      });
+    }
+
+    if (
+      typeof content !== "string" ||
+      (!content.trim() && uploadedFiles.length === 0)
+    ) {
+      deleteRequestFiles(uploadedFiles);
+
+      return res.status(400).json({
+        success: false,
+        message: "Enter a message or attach at least one file.",
+      });
+    }
+
+    if (!mongoose.isValidObjectId(conversationId)) {
+      deleteRequestFiles(uploadedFiles);
+
+      return res.status(400).json({
+        success: false,
+        message: "Invalid conversation ID",
       });
     }
 
@@ -249,41 +366,47 @@ const createMessage = async (req, res, next) => {
     });
 
     if (!conversation) {
+      deleteRequestFiles(uploadedFiles);
+
       return res.status(404).json({
         success: false,
         message: "Conversation not found",
       });
     }
 
+    const attachments = prepareAttachmentMetadata(uploadedFiles);
+
     const userMessage = await Message.create({
       conversation: conversation._id,
       sender: "user",
-      content: content.trim(),
+      content: typeof content === "string" ? content.trim() : "",
+      attachments,
       status: "sent",
     });
 
     conversation.lastMessageAt = new Date();
     await conversation.save();
 
-    // Notify connected clients about the new user message
     emitConversationEvent(conversation._id, "message:new", {
       message: userMessage,
     });
 
-    // Update long-term memory before generating the response
     await updateConversationSummary(conversation);
 
     let aiResponse;
 
     try {
-      aiResponse = await generateConversationResponse(conversation._id);
+      aiResponse = await generateConversationResponse(
+        conversation._id,
+        attachments
+      );
     } catch (aiError) {
       console.error("AI response generation failed:", aiError.message);
 
       return res.status(502).json({
         success: false,
         message:
-          "Your message was saved, but the AI could not generate a response. Please try again.",
+          "Your message and attachments were saved, but the AI could not generate a response. Please try again.",
         userMessage,
       });
     }
@@ -299,7 +422,6 @@ const createMessage = async (req, res, next) => {
     conversation.lastMessageAt = new Date();
     await conversation.save();
 
-    // Notify connected clients about the AI response
     emitConversationEvent(conversation._id, "message:new", {
       message: assistantMessage,
     });
@@ -313,11 +435,25 @@ const createMessage = async (req, res, next) => {
       },
     });
   } catch (error) {
+    // Only clean up files if the user message was not saved.
+    // Once saved, retain files so the message's attachments remain available.
+    const savedMessageExists = await Message.exists({
+      conversation: req.params.conversationId,
+      sender: "user",
+      "attachments.filename": {
+        $in: uploadedFiles.map((file) => file.filename),
+      },
+    }).catch(() => false);
+
+    if (!savedMessageExists) {
+      deleteRequestFiles(uploadedFiles);
+    }
+
     next(error);
   }
 };
 
-// Edit a user message and regenerate AI response
+// Edit a user message and regenerate AI response.
 const editMessage = async (req, res, next) => {
   try {
     const { conversationId, messageId } = req.params;
@@ -380,7 +516,6 @@ const editMessage = async (req, res, next) => {
       });
     }
 
-    // Remove messages created after the edited message
     const laterMessages = await Message.find({
       conversation: conversation._id,
       $or: [
@@ -390,7 +525,7 @@ const editMessage = async (req, res, next) => {
           _id: { $gt: userMessage._id },
         },
       ],
-    }).select("_id");
+    }).select("_id attachments");
 
     const laterMessageIds = laterMessages.map(
       (message) => message._id
@@ -405,7 +540,10 @@ const editMessage = async (req, res, next) => {
         _id: { $in: laterMessageIds },
       });
 
-      // Notify connected clients that later messages were removed
+      laterMessages.forEach((message) =>
+        deleteAttachmentFiles(message.attachments)
+      );
+
       emitConversationEvent(conversation._id, "messages:deleted", {
         messageIds: laterMessageIds.map((id) => id.toString()),
       });
@@ -418,10 +556,8 @@ const editMessage = async (req, res, next) => {
     conversation.lastMessageAt = new Date();
     await conversation.save();
 
-    // Clear potentially outdated memory after editing history
     await invalidateConversationSummary(conversation);
 
-    // Notify connected clients about the edited message
     emitConversationEvent(conversation._id, "message:updated", {
       message: userMessage,
     });
@@ -430,7 +566,10 @@ const editMessage = async (req, res, next) => {
 
     try {
       await updateConversationSummary(conversation);
-      aiResponse = await generateConversationResponse(conversation._id);
+      aiResponse = await generateConversationResponse(
+        conversation._id,
+        userMessage.attachments
+      );
     } catch (aiError) {
       console.error("AI regeneration failed:", aiError.message);
 
@@ -453,7 +592,6 @@ const editMessage = async (req, res, next) => {
     conversation.lastMessageAt = new Date();
     await conversation.save();
 
-    // Notify connected clients about the regenerated AI response
     emitConversationEvent(conversation._id, "message:new", {
       message: assistantMessage,
     });
@@ -472,9 +610,7 @@ const editMessage = async (req, res, next) => {
   }
 };
 
-// Delete an individual message
-
-// Delete a message and its associated AI response
+// Delete a message and its associated AI response.
 const deleteMessage = async (req, res, next) => {
   try {
     const { conversationId, messageId } = req.params;
@@ -513,11 +649,8 @@ const deleteMessage = async (req, res, next) => {
       });
     }
 
-    // Start with the selected message
     const messagesToDelete = [message];
 
-    // If deleting a user message, also find its immediately
-    // following assistant response, if one exists.
     if (message.sender === "user") {
       const nextMessage = await Message.findOne({
         conversation: conversation._id,
@@ -539,21 +672,22 @@ const deleteMessage = async (req, res, next) => {
       (item) => item._id
     );
 
-    // Delete feedback associated with all affected messages
     await Feedback.deleteMany({
       message: { $in: messageIds },
     });
 
-    // Delete the selected message and its paired AI response
     await Message.deleteMany({
       _id: { $in: messageIds },
       conversation: conversation._id,
     });
 
-    // Clear potentially outdated conversation memory
+    // Remove physical attachment files for deleted messages.
+    messagesToDelete.forEach((item) =>
+      deleteAttachmentFiles(item.attachments)
+    );
+
     await invalidateConversationSummary(conversation);
 
-    // Recalculate the conversation's latest message timestamp
     const latestMessage = await Message.findOne({
       conversation: conversation._id,
     }).sort({ createdAt: -1, _id: -1 });
@@ -568,12 +702,10 @@ const deleteMessage = async (req, res, next) => {
       (id) => id.toString()
     );
 
-    // Notify clients about deleted messages
     emitConversationEvent(conversation._id, "messages:deleted", {
       messageIds: deletedMessageIds,
     });
 
-    // Preserve the existing single-message event for compatibility
     for (const deletedId of deletedMessageIds) {
       emitConversationEvent(conversation._id, "message:deleted", {
         messageId: deletedId,

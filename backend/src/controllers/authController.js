@@ -1,7 +1,3 @@
-const {
-  verifyGoogleToken,
-  authenticateGoogleUser,
-} = require("../services/googleAuthService");
 
 const User = require("../models/User");
 const generateToken = require("../utils/generateToken");
@@ -133,40 +129,6 @@ const login = async (req, res, next) => {
   }
 };
 
-// Google login
-const googleLogin = async (req, res, next) => {
-  try {
-    const { credential } = req.body;
-
-    if (!credential) {
-      return res.status(400).json({
-        success: false,
-        message: "Google credential is required",
-      });
-    }
-
-    const googleProfile = await verifyGoogleToken(credential);
-    const user = await authenticateGoogleUser(googleProfile);
-    const token = generateToken(user._id);
-
-    return res.status(200).json({
-      success: true,
-      message: "Google login successful",
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar,
-        authProviders: user.authProviders,
-        isEmailVerified: user.isEmailVerified,
-      },
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
 // Get logged-in user's profile
 const getMe = async (req, res, next) => {
   try {
@@ -189,6 +151,5 @@ const getMe = async (req, res, next) => {
 module.exports = {
   register,
   login,
-  googleLogin,
   getMe,
 };

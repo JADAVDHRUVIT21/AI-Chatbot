@@ -1,5 +1,31 @@
 const mongoose = require("mongoose");
 
+const attachmentSchema = new mongoose.Schema(
+  {
+    originalName: {
+      type: String,
+      required: true,
+    },
+    filename: {
+      type: String,
+      required: true,
+    },
+    url: {
+      type: String,
+      required: true,
+    },
+    mimeType: {
+      type: String,
+      required: true,
+    },
+    size: {
+      type: Number,
+      required: true,
+    },
+  },
+  { _id: true }
+);
+
 const messageSchema = new mongoose.Schema(
   {
     conversation: {
@@ -15,9 +41,16 @@ const messageSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Empty content is allowed for attachment-only messages.
     content: {
       type: String,
-      required: true,
+      default: "",
+      trim: true,
+    },
+
+    attachments: {
+      type: [attachmentSchema],
+      default: [],
     },
 
     status: {

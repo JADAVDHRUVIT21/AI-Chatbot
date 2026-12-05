@@ -1,9 +1,9 @@
+
 const express = require("express");
 
 const {
   register,
   login,
-  googleLogin,
   getMe,
 } = require("../controllers/authController");
 
@@ -20,12 +20,11 @@ const {
 const {
   registerValidation,
   loginValidation,
-  googleLoginValidation,
 } = require("../validators/authValidation");
 
 const router = express.Router();
 
-// Registration
+// Email registration
 router.post(
   "/register",
   authLimiter,
@@ -41,15 +40,6 @@ router.post(
   loginValidation,
   validateRequest,
   login
-);
-
-// Google login
-router.post(
-  "/google",
-  authLimiter,
-  googleLoginValidation,
-  validateRequest,
-  googleLogin
 );
 
 // Protected user profile

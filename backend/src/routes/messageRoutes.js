@@ -1,4 +1,4 @@
-const express = require("express");
+  const express = require("express");
 
 const {
   getMessages,
@@ -8,6 +8,7 @@ const {
 } = require("../controllers/messageController");
 
 const { protect } = require("../middleware/authMiddleware");
+const upload = require("../middleware/uploadMiddleware");
 
 const router = express.Router();
 
@@ -15,7 +16,7 @@ router.use(protect);
 
 router.route("/:conversationId")
   .get(getMessages)
-  .post(createMessage);
+  .post(upload.array("attachments", 5), createMessage);
 
 router.put("/:conversationId/:messageId", editMessage);
 
