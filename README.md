@@ -57,7 +57,94 @@ Ask questions, explore ideas, get intelligent responses, and enjoy a modern AI-p
 
 <img src="https://user-images.githubusercontent.com/74038190/216122041-518ac897-8d92-4c6b-9b3f-ca01dcaf38ee.gif" width="80" alt="AI Robot"/>
 
-### 🤖 Gemini AI Integration
+
+<h2 align="center">🤖 Gemini AI Integration</h2>
+
+<div align="center">
+  <div class="robot">
+    <div class="antenna"></div>
+    <div class="head">
+      <div class="eyes">
+        <span class="eye"></span>
+        <span class="eye"></span>
+      </div>
+      <div class="mouth"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+.robot {
+  display: inline-block;
+  animation: float 2s ease-in-out infinite;
+  margin: 20px;
+}
+
+.head {
+  width: 130px;
+  height: 110px;
+  background: linear-gradient(145deg, #4285f4, #8b5cf6);
+  border: 4px solid #60a5fa;
+  border-radius: 35px;
+  position: relative;
+  box-shadow: 0 0 25px #4285f488;
+}
+
+.antenna {
+  width: 6px;
+  height: 25px;
+  background: #60a5fa;
+  margin: auto;
+  position: relative;
+}
+
+.antenna::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: -6px;
+  width: 18px;
+  height: 18px;
+  background: #22d3ee;
+  border-radius: 50%;
+  box-shadow: 0 0 15px #22d3ee;
+}
+
+.eyes {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  padding-top: 30px;
+}
+
+.eye {
+  width: 17px;
+  height: 17px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #fff;
+  animation: blink 3s infinite;
+}
+
+.mouth {
+  width: 35px;
+  height: 8px;
+  background: #22d3ee;
+  border-radius: 10px;
+  margin: 18px auto;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes blink {
+  0%, 45%, 55%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.1); }
+}
+</style>
+
 
 Generate intelligent and context-aware responses using Google's Gemini AI.
 
@@ -225,14 +312,14 @@ Explore the interface of **Lumina AI Chatbot**, from account authentication to i
   <img src="https://skillicons.dev/icons?i=nextjs,react,typescript,tailwind,html,css" alt="Frontend technologies"/>
 </p>
 
-| Technology | Purpose |
-|---|---|
-| Next.js | Frontend framework |
-| React | Component-based UI |
-| TypeScript | Type safety |
-| Axios | API communication |
+| Technology       | Purpose                 |
+| ---------------- | ----------------------- |
+| Next.js          | Frontend framework      |
+| React            | Component-based UI      |
+| TypeScript       | Type safety             |
+| Axios            | API communication       |
 | Socket.IO Client | Real-time communication |
-| CSS | Interface styling |
+| CSS              | Interface styling       |
 
 ### Backend
 
@@ -240,17 +327,17 @@ Explore the interface of **Lumina AI Chatbot**, from account authentication to i
   <img src="https://skillicons.dev/icons?i=nodejs,express,mongodb" alt="Backend technologies"/>
 </p>
 
-| Technology | Purpose |
-|---|---|
-| Node.js | JavaScript runtime |
-| Express.js | Backend API framework |
-| MongoDB Atlas | Database |
-| Mongoose | Database modeling |
-| Socket.IO | Real-time communication |
-| JWT | Authentication |
-| bcryptjs | Password hashing |
-| Google Gemini | AI response generation |
-| @google/genai | Gemini SDK |
+| Technology    | Purpose                 |
+| ------------- | ----------------------- |
+| Node.js       | JavaScript runtime      |
+| Express.js    | Backend API framework   |
+| MongoDB Atlas | Database                |
+| Mongoose      | Database modeling       |
+| Socket.IO     | Real-time communication |
+| JWT           | Authentication          |
+| bcryptjs      | Password hashing        |
+| Google Gemini | AI response generation  |
+| @google/genai | Gemini SDK              |
 
 ---
 
@@ -308,23 +395,23 @@ AI-Chatbot/
 
 <div align="center">
 
-| Service | Platform | Status |
-|---|---|---|
-| Frontend | Vercel | 🌐 Deployed |
-| Backend | Render | ⚙️ Deployed |
-| Database | MongoDB Atlas | 🗄️ Cloud Database |
-| AI Engine | Google Gemini | 🤖 Integrated |
+| Service   | Platform      | Status           |
+| --------- | ------------- | ---------------- |
+| Frontend  | Vercel        | 🌐 Deployed       |
+| Backend   | Render        | ⚙️ Deployed       |
+| Database  | MongoDB Atlas | 🗄️ Cloud Database |
+| AI Engine | Google Gemini | 🤖 Integrated     |
 
 </div>
 
 ### 🌐 Application Links
 
-| Service | URL |
-|---|---|
+| Service              | URL                                                               |
+| -------------------- | ----------------------------------------------------------------- |
 | Frontend Application | [Lumina AI Chatbot](https://lumina-ai-chatbot-project.vercel.app) |
-| Backend API | [Render Backend](https://ai-chatbot-140c.onrender.com) |
-| Backend Health Check | [API Health](https://ai-chatbot-140c.onrender.com/api/health) |
-| GitHub Repository | [AI-Chatbot](https://github.com/JADAVDHRUVIT21/AI-Chatbot) |
+| Backend API          | [Render Backend](https://ai-chatbot-140c.onrender.com)            |
+| Backend Health Check | [API Health](https://ai-chatbot-140c.onrender.com/api/health)     |
+| GitHub Repository    | [AI-Chatbot](https://github.com/JADAVDHRUVIT21/AI-Chatbot)        |
 
 ---
 
@@ -451,21 +538,21 @@ http://localhost:3000
 
 ### Backend Environment
 
-| Variable | Description |
-|---|---|
-| `PORT` | Backend server port |
-| `NODE_ENV` | Application environment |
-| `MONGODB_URI` | MongoDB connection string |
-| `JWT_SECRET` | JWT signing secret |
-| `JWT_EXPIRES_IN` | JWT expiration |
-| `GEMINI_API_KEY` | Google Gemini API key |
-| `CLIENT_URL` | Allowed frontend origin |
+| Variable         | Description               |
+| ---------------- | ------------------------- |
+| `PORT`           | Backend server port       |
+| `NODE_ENV`       | Application environment   |
+| `MONGODB_URI`    | MongoDB connection string |
+| `JWT_SECRET`     | JWT signing secret        |
+| `JWT_EXPIRES_IN` | JWT expiration            |
+| `GEMINI_API_KEY` | Google Gemini API key     |
+| `CLIENT_URL`     | Allowed frontend origin   |
 
 ### Frontend Environment
 
-| Variable | Description |
-|---|---|
-| `NEXT_PUBLIC_API_URL` | Backend API URL |
+| Variable                 | Description           |
+| ------------------------ | --------------------- |
+| `NEXT_PUBLIC_API_URL`    | Backend API URL       |
 | `NEXT_PUBLIC_SOCKET_URL` | Socket.IO backend URL |
 
 > ⚠️ **Security:** Never expose your MongoDB connection string, JWT secret, or Gemini API key in frontend code or commit them to GitHub. Only use `NEXT_PUBLIC_` variables for values that are safe to expose in the browser.
@@ -478,14 +565,14 @@ http://localhost:3000
 
 The backend is deployed as a Node.js Web Service.
 
-| Setting | Configuration |
-|---|---|
-| Runtime | Node |
-| Repository | `JADAVDHRUVIT21/AI-Chatbot` |
-| Branch | `main` |
-| Root Directory | `backend` |
-| Build Command | `npm install` |
-| Start Command | `npm start` |
+| Setting        | Configuration               |
+| -------------- | --------------------------- |
+| Runtime        | Node                        |
+| Repository     | `JADAVDHRUVIT21/AI-Chatbot` |
+| Branch         | `main`                      |
+| Root Directory | `backend`                   |
+| Build Command  | `npm install`               |
+| Start Command  | `npm start`                 |
 
 Configure the backend environment variables in Render.
 
@@ -502,14 +589,14 @@ Add the remaining database, JWT, and Gemini environment variables through Render
 
 The Next.js frontend is deployed through Vercel.
 
-| Setting | Configuration |
-|---|---|
-| Framework | Next.js |
-| Repository | `JADAVDHRUVIT21/AI-Chatbot` |
-| Branch | `main` |
-| Root Directory | `frontend` |
-| Build Command | `npm run build` |
-| Install Command | `npm install` |
+| Setting         | Configuration               |
+| --------------- | --------------------------- |
+| Framework       | Next.js                     |
+| Repository      | `JADAVDHRUVIT21/AI-Chatbot` |
+| Branch          | `main`                      |
+| Root Directory  | `frontend`                  |
+| Build Command   | `npm run build`             |
+| Install Command | `npm install`               |
 
 Configure these Vercel environment variables:
 
@@ -538,17 +625,17 @@ If you use multiple Vercel domains, configure the backend to allow each trusted 
 
 ### Health Check
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/health` | Check backend status |
+| Method | Endpoint      | Description          |
+| ------ | ------------- | -------------------- |
+| GET    | `/api/health` | Check backend status |
 
 ### Authentication
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register a new user |
-| POST | `/api/auth/login` | Authenticate a user |
-| GET | `/api/auth/me` | Get authenticated user details |
+| Method | Endpoint             | Description                    |
+| ------ | -------------------- | ------------------------------ |
+| POST   | `/api/auth/register` | Register a new user            |
+| POST   | `/api/auth/login`    | Authenticate a user            |
+| GET    | `/api/auth/me`       | Get authenticated user details |
 
 Authentication-protected routes require a valid JWT token.
 
