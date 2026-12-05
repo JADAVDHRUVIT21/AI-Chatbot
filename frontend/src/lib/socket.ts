@@ -13,7 +13,8 @@ export const connectSocket = (token: string): Socket => {
   }
 
   socket = io(
-    process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5000",
+    process.env.NEXT_PUBLIC_SOCKET_URL ||
+      "https://ai-chatbot-140c.onrender.com",
     {
       auth: { token },
       transports: ["websocket", "polling"],
