@@ -203,7 +203,7 @@ Explore the interface of **Lumina AI Chatbot**, from account authentication to i
 
 ---
 
-## 🎬 Animated App Preview
+
 
 <div align="center">
 
@@ -211,7 +211,7 @@ Explore the interface of **Lumina AI Chatbot**, from account authentication to i
 
 <img src="https://user-images.githubusercontent.com/74038190/212749447-bfb7e725-6987-49d9-ae85-2015e3e7cc41.gif" width="420" alt="Animated AI typing"/>
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=16&duration=2500&pause=800&color=06B6D4&center=true&vCenter=true&width=500&lines=✨+Swipe+through+conversations;⚡+Real-time+responses;🤖+AI+that+understands+you" alt="Animated preview captions"/>
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=16&duration=2500&pause=800&color=06B6D4&center=true&vCenter=true&width=500&lines=✨+Swipe+through+conversations;⚡+Real-time+responses;🤖+AI+that+understands+you" alt=""/>
 
 </div>
 
